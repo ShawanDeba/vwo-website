@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAP & Testing Sandbox</title>
+<style>
+  /* Basic Dashboard Styling */
+  body { 
+    font-family: system-ui, -apple-system, sans-serif; 
+    display: flex; 
+    margin: 0; 
+    height: 100vh; 
+    color: #333;
+  }
+  
+  nav { 
+    width: 220px; 
+    background: #1e293b; 
+    padding: 1.5rem 1rem; 
+  }
+  
+  nav h2 { 
+    color: #fff; 
+    font-size: 1.2rem; 
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+  }
+  
+  nav a { 
+    display: block; 
+    padding: 0.75rem; 
+    text-decoration: none; 
+    color: #cbd5e1; 
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+  
+  nav a:hover, nav a.active-link { 
+    background: #334155; 
+    color: #fff; 
+  }
+  
+  main { 
+    flex: 1; 
+    padding: 2rem 3rem; 
+    background: #f8fafc;
+    overflow-y: auto; 
+    position: relative;
+  }
+
+  /* SPA Routing Logic */
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+  
+  /* Testing Area Modules */
+  .test-module { 
+    background: #fff; 
+    border: 1px solid #e2e8f0; 
+    padding: 1.5rem; 
+    margin-bottom: 1.5rem; 
+    border-radius: 6px; 
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  
+  button:hover { background: #1d4ed8; }
+
+  /* Z-Index Test */
+  #annoying-overlay { 
+    position: fixed; 
+    bottom: 20px; 
+    right: 20px; 
+    z-index: 999999; 
+    background: #fee2e2; 
+    border: 2px solid #ef4444; 
+    padding: 1rem; 
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Navigation (SPA Simulation) -->
+  <nav>
+    <h2>Test Sandbox</h2>
+    <a href="#dashboard" class="nav-link">Dashboard</a>
+    <a href="#shadow-dom" class="nav-link">Shadow DOM</a>
+    <a href="#iframe-test" class="nav-link">Iframe Target</a>
+    <a href="#dynamic-dom" class="nav-link">Dynamic Selectors</a>
+    <a href="#event-traps" class="nav-link">Event Traps</a>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main>
+    
+    <!-- Page 1: Dashboard -->
+    <div id="dashboard" class="page-view active">
+      <h1>Dashboard (SPA Mode)</h1>
+      <div class="test-module">
+        <p>Clicking the sidebar links updates the URL hash and swaps out this DOM content without a page reload. Use this to test if your tool detects virtual page views.</p>
+        <button id="standard-btn">Standard Static Button</button>
+      </div>
+    </div>
+
+    <!-- Page 2: Shadow DOM -->
+    <div id="shadow-dom" class="page-view">
+      <h1>Shadow DOM Sandbox</h1>
+      <div class="test-module">
+        <p>The elements below are encapsulated inside an Open Shadow Root. Standard `document.querySelector` will fail to find them.</p>
+        <div id="shadow-host"></div>
+      </div>
+    </div>
+
+    <!-- Page 3: Iframe -->
+    <div id="iframe-test" class="page-view">
+      <h1>Iframe Inception</h1>
+      <div class="test-module">
+        <p>This is a same-origin iframe rendered via `srcdoc`.</p>
+        <iframe 
+          srcdoc="<html style='font-family:sans-serif; padding:1rem; background:#f1f5f9;'><body><h3>I am inside an iframe</h3><button id='iframe-target-btn'>Select Me</button></body></html>" 
+          width="100%" 
+          height="150px" 
+          style="border: 2px dashed #94a3b8; border-radius: 4px;">
+        </iframe>
+      </div>
+    </div>
+
+    <!-- Page 4: Dynamic Selectors -->
+    <div id="dynamic-dom" class="page-view">
+      <h1>Hostile Selectors</h1>
+      <div class="test-module">
+        <p>Click the button below. Its `id` attribute will regenerate completely on every click, breaking strict ID-based tracking.</p>
+        <button id="dyn-initial-123" onclick="randomizeId(this)">Click to Randomize ID</button>
+      </div>
+    </div>
+
+    <!-- Page 5: Event Traps & Z-Index -->
+    <div id="event-traps" class="page-view">
+      <h1>Event Traps & Overlays</h1>
+      <div class="test-module">
+        <p>This button contains `e.stopPropagation()`. Testing tools relying on global document click listeners might miss this interaction.</p>
+        <button id="stealth-btn">Stealth Button</button>
+      </div>
+      
+      <div id="annoying-overlay">
+        <strong>High Z-Index Element</strong><br>
+        z-index: 999999<br>
+        <button id="overlay-btn" style="margin-top: 8px;">Interact</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // --- 1. SPA Routing Logic ---
+    function handleRouting() {
+      const hash = window.location.hash || '#dashboard';
+      
+      // Hide all pages
+      document.querySelectorAll('.page-view').forEach(page => page.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active-link'));
+      
+      // Show targeted page
+      const activePage = document.querySelector(hash);
+      const activeLink = document.querySelector(`.nav-link[href="${hash}"]`);
+      
+      if (activePage) activePage.classList.add('active');
+      if (activeLink) activeLink.classList.add('active-link');
+    }
+
+    window.addEventListener('hashchange', handleRouting);
+    handleRouting(); // Run on initial load
+
+    // --- 2. Shadow DOM Injection ---
+    const host = document.getElementById('shadow-host');
+    const shadowRoot = host.attachShadow({ mode: 'open' });
+    shadowRoot.innerHTML = `
+      <style>
+        .shadow-btn {
+          background: #9333ea;
+          color: white;
+          border: none;
+          padding: 8px 16px;
+          border-radius: 4px;
+          cursor: pointer;
+        }
+      </style>
+      <div style="border: 1px dashed #ccc; padding: 10px;">
+        <p>I am hidden from the main document.</p>
+        <button class="shadow-btn" id="hidden-shadow-btn">Shadow DOM Button</button>
+      </div>
+    `;
+
+    // --- 3. Dynamic Selector Logic ---
+    function randomizeId(element) {
+      const newId = 'dyn-' + Math.random().toString(36).substring(2, 10);
+      element.id = newId;
+      element.innerText = `My ID is: ${newId}`;
+    }
+
+    // --- 4. Event Trap Logic ---
+    document.getElementById('stealth-btn').addEventListener('click', function(e) {
+      e.stopPropagation(); // Stops the event from bubbling up to the document
+      alert('Button clicked! Propagation was stopped.');
+    });
+  </script>
+
+</body>
+</html>
